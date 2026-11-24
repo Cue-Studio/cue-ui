@@ -680,28 +680,34 @@
     /* The title, the months named and the × on one line; the kinds on the next. The months named wrap within their
        own room rather than pushing the × to a line of its own. */
     header {
+      position: relative;
       gap: 10px 12px;
       flex-wrap: wrap;
+      padding-right: 44px;
     }
     h1 {
       font-size: 26px;
     }
+    /* Beside the title in two lines where there's room for them, or a line of its own under a long title. */
     .span {
-      flex: 1 1 0;
-      min-width: 0;
+      flex: 1 1 12em;
+      min-width: min(12em, 100%);
       flex-wrap: wrap;
       font-size: 13px;
     }
+    /* Pinned top right, so a long title can't push it to a line of its own. */
     .close,
     .kinds + .close {
-      order: 1;
-      margin-left: auto;
-      flex: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      margin: 0;
     }
     .kinds {
       order: 2;
       flex-basis: 100%;
       margin-left: 0;
+      margin-right: -44px;
       justify-content: flex-start;
     }
     footer {
