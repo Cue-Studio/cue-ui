@@ -29,7 +29,7 @@
     title,
     marks = {},
     kinds = [],
-    today = new Date(),
+    today,
     months = $bindable(1),
     from = $bindable(0),
     spans = [1, 6, 12],
@@ -38,13 +38,15 @@
     hint = 'Press a day to open it.',
     closeLabel,
     escape = true,
+    nav = true,
     key,
   }: {
     title: string;
     /** What's on each day, by `YYYY-MM-DD`. */
     marks?: Record<string, SheetMark[]>;
     kinds?: SheetKind[];
-    today?: Date;
+    /** Today, in the viewer's own time: passed in, so a server's render can't put it on another day. */
+    today: Date;
     /** How many months show: 1 is the month rolling on from this week. */
     months?: number;
     /** The first month shown, in months from this one. */
@@ -57,6 +59,8 @@
     closeLabel?: string;
     /** Esc closes it, unless something else already took the key (`defaultPrevented`). */
     escape?: boolean;
+    /** The arrows and Today at the foot; off where only the months shown hold anything. */
+    nav?: boolean;
     /** At the foot's left, after the hint: a key to the colours. */
     key?: Snippet;
   } = $props();
@@ -93,13 +97,34 @@
     months = n;
   }
 
-  // Opening moves focus into the sheet, so the keyboard starts where the eye does.
+  // Opening moves focus into the sheet, so the keyboard starts where the eye does; closing gives it back to what had
+  // it, usually the button that opened it.
   let sheet = $state<HTMLElement>();
-  $effect(() => sheet?.focus());
+  $effect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    sheet?.focus();
+    return () => before?.focus?.();
+  });
   function keydown(e: KeyboardEvent) {
+    if (e.key === 'Tab' && sheet) return hold(e, sheet);
     if (!escape || e.key !== 'Escape' || e.defaultPrevented) return;
     e.preventDefault();
     onclose();
+  }
+
+  // Tab stays in the sheet, going round from its last control to its first, while the page behind is veiled.
+  function hold(e: KeyboardEvent, box: HTMLElement) {
+    const all = [...box.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select, textarea')];
+    if (!all.length) return;
+    const [first, last] = [all[0], all[all.length - 1]];
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || at === box)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && at === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   // A word or digit rolling over, as on a counter: on, the new one comes up from below and the old goes up and away;
@@ -132,10 +157,10 @@
 {/snippet}
 
 <div class="veil" onclick={onclose} role="presentation"></div>
-<div class="sheet glass" role="dialog" aria-label={title} tabindex="-1" bind:this={sheet}>
+<div class="sheet glass" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={sheet}>
   <header>
     <h1>{title}</h1>
-    <span class="span" aria-label={words.join(' ')}>{@render rolls(words)}</span>
+    <span class="span"><span class="sr">{words.join(' ')}</span>{@render rolls(words)}</span>
     {#if kinds.length}
       <div class="kinds" class:focused={!!focus} role="group" aria-label="Show only">
         {#each kinds as k (k.id)}
@@ -233,13 +258,13 @@
 
   <footer>
     <p class="hint">{hint}{#if key}<span class="key">{@render key()}</span>{/if}</p>
-    <div class="months">
+    {#if nav}<div class="months">
       <button class="arrow yr-arrow" type="button" aria-label="The year before" onclick={() => move(-12)}>«</button>
       <button class="arrow" type="button" aria-label="The month before" onclick={() => move(-1)}>‹</button>
       <button class="jump" type="button" onclick={home}>Today</button>
       <button class="arrow" type="button" aria-label="The month after" onclick={() => move(1)}>›</button>
       <button class="arrow yr-arrow" type="button" aria-label="The year after" onclick={() => move(12)}>»</button>
-    </div>
+    </div>{/if}
     {#if spans.length > 1}
       <div class="spans" role="group" aria-label="Months shown">
         {#each spans as n (n)}
@@ -253,6 +278,14 @@
 </div>
 
 <style>
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   /* Clear: a press outside the sheet closes it. */
   .veil {
     position: fixed;
@@ -635,6 +668,10 @@
     }
   }
   @media (max-width: 640px) {
+    /* Three months a row leave a phone's days a few pixels wide: one a row there. */
+    .year {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .sheet {
       inset: var(--sheet-inset-phone, 62px 0 0);
       padding: 12px 12px 16px;

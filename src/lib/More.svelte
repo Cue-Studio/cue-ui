@@ -29,24 +29,39 @@
   let open = $state(false);
   let asking = $state<MoreItem | null>(null);
   let wrap = $state<HTMLElement>();
-  function toggle() {
-    open = !open;
+  let dots = $state<HTMLButtonElement>();
+  let menu = $state<HTMLElement>();
+  // Focus goes to its first line on opening (and to the question's yes), and back to the button on closing, so it's
+  // never left on a line that has gone or been made inert.
+  const first = () => queueMicrotask(() => menu?.querySelector<HTMLElement>('button')?.focus());
+  function close() {
+    const inside = !!menu?.contains(document.activeElement);
+    open = false;
     asking = null;
+    if (inside) dots?.focus();
+  }
+  function toggle() {
+    if (open) return close();
+    open = true;
+    asking = null;
+    first();
   }
   function shut(e: Event) {
     if (!open) return;
     if (e instanceof KeyboardEvent) {
       if (e.key !== 'Escape') return;
       e.preventDefault();
-      open = false;
+      close();
       // By the path the press took, not where its target is now: a line that gives way to its question would read
       // as a press outside.
-    } else if (!wrap || !e.composedPath().includes(wrap)) open = false;
+    } else if (!wrap || !e.composedPath().includes(wrap)) close();
   }
   function pick(it: MoreItem) {
-    if (it.confirm && asking !== it) return void (asking = it);
-    open = false;
-    asking = null;
+    if (it.confirm && asking !== it) {
+      asking = it;
+      return first();
+    }
+    close();
     it.onselect();
   }
 </script>
@@ -56,14 +71,14 @@
 
 <div class="more" bind:this={wrap}>
   {#if veil}
-    <div class="veil" class:shown={open} aria-hidden="true" onclick={() => (open = false)}></div>
+    <div class="veil" class:shown={open} aria-hidden="true" onclick={close}></div>
   {/if}
   <button
     class="dots"
+    bind:this={dots}
     type="button"
     class:on={open}
     aria-label={label}
-    aria-haspopup="menu"
     aria-expanded={open}
     onclick={toggle}
   >
@@ -71,16 +86,16 @@
       ><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg
     >
   </button>
-  <div class="menu" class:shown={open} role="menu" aria-hidden={!open} inert={!open}>
+  <div class="menu" class:shown={open} bind:this={menu} aria-hidden={!open} inert={!open}>
     {#if asking?.confirm}
       <span class="ask">{asking.confirm.ask}</span>
-      <button type="button" role="menuitem" class:danger={asking.danger} onclick={() => pick(asking!)}
+      <button type="button" class:danger={asking.danger} onclick={() => pick(asking!)}
         >{asking.confirm.yes}</button
       >
-      <button type="button" role="menuitem" onclick={() => (asking = null)}>{asking.confirm.no ?? 'Keep it'}</button>
+      <button type="button" onclick={() => ((asking = null), first())}>{asking.confirm.no ?? 'Keep it'}</button>
     {:else}
-      {#each items as it (it.label)}
-        <button type="button" role="menuitem" class:danger={it.danger && !it.confirm} onclick={() => pick(it)}
+      {#each items as it, i (i)}
+        <button type="button" class:danger={it.danger && !it.confirm} onclick={() => pick(it)}
           >{it.label}</button
         >
       {/each}

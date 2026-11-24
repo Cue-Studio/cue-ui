@@ -79,7 +79,7 @@
 
   let link = $state<HTMLAnchorElement>();
   function open(e: MouseEvent) {
-    const own = (e.target as Element).closest('a, button, input, label, form, select, textarea');
+    const own = (e.target as Element).closest('a, button, input, label, form, select, textarea, summary, [role=button], [contenteditable]');
     if (!href || own) return;
     // A click that ends a drag over the row's words, or is made with a key held, is left alone.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || String(getSelection())) return;
@@ -443,6 +443,11 @@
       content: '';
       position: absolute;
       inset: 0;
+    }
+    /* What's passed in beside the title stays above the link's cover, so a control there still takes its tap. */
+    .stack > :not(.link) {
+      position: relative;
+      z-index: 1;
     }
   }
   @media (max-width: 640px) {

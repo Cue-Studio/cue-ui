@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The library's own page: each piece drawn once, to see it and to check a change by eye.
-	import { CueButton, CueSheet, EaseNumber, Group, iso, More, Notices, RollNumber, Row, RowLine, TimeWheel, type Notice, type SheetMark } from '../lib/index';
+	import { CueButton, CueSheet, EaseNumber, Group, calendar, More, Notices, RollNumber, Row, RowLine, TimeWheel, type Notice, type SheetMark } from '../lib/index';
 
 	let count = $state(15);
 	let time = $state('09:00');
@@ -14,7 +14,7 @@
 	let lastDay = $state('');
 	let said = $state('');
 	const today = new Date();
-	const on = (days: number) => iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + days));
+	const on = (days: number) => calendar.iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + days));
 	const marks: Record<string, SheetMark[]> = {
 		[on(0)]: [{ id: 'a', title: 'First thing', kind: 'one', colour: 'var(--blue)', detail: '9 am' }],
 		[on(2)]: [
@@ -120,6 +120,7 @@
 {#if sheetOpen}
 	<CueSheet
 		title="Cue Sheet"
+		{today}
 		{marks}
 		kinds={[
 			{ id: 'one', label: 'One' },
