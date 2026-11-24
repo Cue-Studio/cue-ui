@@ -677,12 +677,26 @@
       padding: 12px 12px 16px;
       border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     }
-    /* The title, the months named and the × on one line; the kinds on the next. */
-    .span {
-      min-width: 0;
+    /* The title, the months named and the × on one line; the kinds on the next. The months named wrap within their
+       own room rather than pushing the × to a line of its own. */
+    header {
+      gap: 10px 12px;
+      flex-wrap: wrap;
     }
-    .close {
+    h1 {
+      font-size: 26px;
+    }
+    .span {
+      flex: 1 1 0;
+      min-width: 0;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .close,
+    .kinds + .close {
       order: 1;
+      margin-left: auto;
+      flex: none;
     }
     .kinds {
       order: 2;
