@@ -42,7 +42,8 @@
     open?: boolean;
     /** Stepped back, full strength again under the pointer. */
     quiet?: boolean;
-    /** A heading over its rows rather than a card: no fill, the figure smaller, a title alone set in small capitals.
+    /** A heading over its rows rather than a card: no fill, the figure smaller and not rolling, a title alone set in
+     *  small capitals.
      *  For a long list of sections in one panel, as a day-by-day timeline. */
     plain?: boolean;
     ontoggle?: (open: boolean) => void;
@@ -68,7 +69,8 @@
 
 {#snippet head()}
   {#if figure !== undefined}
-    <span class="figure">{#if typeof figure === 'number'}<RollNumber value={figure} />{:else}{figure}{/if}</span>
+    <!-- Plain, a number is set as it is: a rolling one's windows put it off the title's baseline. -->
+    <span class="figure">{#if typeof figure === 'number' && !plain}<RollNumber value={figure} />{:else}{figure}{/if}</span>
   {/if}
   {#if title}<span class="name">{title}</span>{/if}
   {#if sub}<span class="sub">{sub}</span>{/if}
@@ -77,7 +79,7 @@
   <span class="spacer"></span>
 {/snippet}
 
-<div class="group" {id}>
+<div class="group" class:plain {id}>
   {#if title || figure !== undefined}
     <div class="card" class:plain class:bare={plain && figure === undefined} class:expanded class:quiet class:late={tone === 'late'} class:now={tone === 'now'}>
       {#if collapsible}
@@ -229,6 +231,11 @@
   .plain .sub {
     font-size: 12px;
     color: var(--ink-6);
+  }
+  /* Its rows close up under it, as lines of one list. */
+  .group.plain,
+  .group.plain .list {
+    gap: 1px;
   }
   .spacer {
     flex-grow: 1;

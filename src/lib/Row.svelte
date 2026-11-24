@@ -189,7 +189,8 @@
     min-height: 44px;
     box-sizing: border-box;
     padding: 6px 10px 6px 14px;
-    border-radius: var(--radius-sm);
+    /* A list can set its rows' corners and, on one line, their height and padding (--row-height, --row-pad). */
+    border-radius: var(--row-radius, var(--radius-sm));
     background: var(--surface-field);
   }
   .row.one {
@@ -419,9 +420,9 @@
      the two lines. */
   @media (min-width: 641px) {
     .row.compact {
-      height: 38px;
+      height: var(--row-height, 38px);
       min-height: 0;
-      padding: 0 10px 0 14px;
+      padding: var(--row-pad, 0 10px 0 14px);
       align-items: center;
     }
     .compact .stack {

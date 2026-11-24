@@ -30,7 +30,7 @@ Dark theme: `data-theme="dark"` on `<html>`, or with no `data-theme` the system'
 ### The components
 
 - `Group`: a card of rows with a title, a figure (a number rolls), a badge and an empty line. `collapsible` folds it. `plain` makes it a heading over its rows instead of a card, for a timeline in one panel.
-- `Row`: one line in a Group. A click anywhere follows its title link. Snippets for `icon`, `meta`, `details`, `actions`, `below`. `note` follows the title in a lighter ink (who it's from, a time).
+- `Row`: one line in a Group. A click anywhere follows its title link. Snippets for `icon`, `meta`, `details`, `actions`, `below`. `note` follows the title in a lighter ink (who it's from, a time). A list sets its rows' corners with `--row-radius`, and a `compact` row's height and padding with `--row-height` and `--row-pad`.
 - `More`: a round ⋯ button with lines that drop under it; `confirm` asks once more. Esc that closes it calls `preventDefault`, so check `defaultPrevented` in your own Esc handler. Its veil is `position: fixed` too, so inside a `.glass` it covers only that box.
 - `Notices`: problems at the bottom of the screen, with a × each, and an amber "still trying" line. Keep it outside any `.glass`: `backdrop-filter` makes `position: fixed` relative to that box.
 - `CueSheet`: a calendar over the page. `marks` by ISO date, `kinds` to filter by, one month (a rolling five weeks) or 6 or 12. `today` is required, so a server render can't land on another day. Pass `escape={false}` if the app owns Esc, `nav={false}` to hide the arrows.
