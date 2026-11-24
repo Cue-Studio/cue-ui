@@ -77,6 +77,16 @@
 				</Group>
 				<Group title="Empty" figure={0} count={0} empty="Nothing here yet" />
 			</div>
+			<p class="lede">Plain: headings over rows in one panel, as a day-by-day timeline. A row's note follows its title.</p>
+			<div class="stack glass panel">
+				<Group title="Late" tone="late" plain>
+					<Row title="A plain group's row" note="from someone" tint="transparent" />
+				</Group>
+				<Group title="Thursday" figure={26} plain>
+					<Row title="Something on" note="7 pm" />
+					<Row title="Something to do for it" note="by Thu" tint="transparent" href="#" />
+				</Group>
+			</div>
 			{#if said}<p class="lede">{said}</p>{/if}
 		</section>
 
@@ -177,6 +187,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
+	}
+	.panel {
+		padding: 8px 18px 14px;
+		border-radius: 28px;
 	}
 	.small {
 		padding: 6px 12px;

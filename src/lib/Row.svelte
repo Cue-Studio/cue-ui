@@ -24,6 +24,7 @@
     tint,
     icon,
     count,
+    note,
     cue,
     aside,
     tag,
@@ -47,10 +48,12 @@
     onopen?: (e: MouseEvent) => void;
     /** Its background, a CSS colour; a faint fill of the ink by default. */
     tint?: string;
-    /** On the left, 18px wide: what kind of thing it is. */
+    /** On the left, at least 18px wide: what kind of thing it is, or a time to lead with. */
     icon?: Snippet;
     /** After the title, softer: how many it holds. */
     count?: string;
+    /** After the title, on its line and fainter: who it's from, what it's for. Cut short with the title. */
+    note?: string;
     cue?: RowCue;
     /** Beside the title, before the details: a chip. */
     aside?: Snippet;
@@ -139,7 +142,7 @@
 </div>
 
 {#snippet line()}
-  <span class="title">{title}{#if count}<span class="count">{count}</span>{/if}</span>
+  <span class="title">{title}{#if count}<span class="count">{count}</span>{/if}{#if note}<span class="note">{note}</span>{/if}</span>
   {#if external}<svg
       class="ext"
       aria-label="Opens in a new tab"
@@ -230,7 +233,7 @@
   }
   .icon {
     align-self: center;
-    width: 18px;
+    min-width: 18px;
     flex-shrink: 0;
     display: flex;
     justify-content: center;
@@ -269,6 +272,11 @@
   .count {
     font-weight: 400;
     color: var(--ink-6);
+  }
+  .note {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--ink-9);
   }
   .ext {
     flex: none;
