@@ -9,6 +9,7 @@ export { default as More, type MoreItem } from './More.svelte';
 export { default as Notices, type Notice } from './Notices.svelte';
 export { default as RollNumber } from './RollNumber.svelte';
 export { default as RollText } from './RollText.svelte';
+export { default as Row, type RowCue, type RowDue, type RowTag } from './Row.svelte';
 export { default as RowLine } from './RowLine.svelte';
 export { default as TimeWheel } from './TimeWheel.svelte';
 export * from './calendar';
