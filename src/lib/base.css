@@ -1,0 +1,152 @@
+/* Base: page, links, buttons, touch sizes, the glass window and pill, and the black and cue buttons. From cue-studio's app.css. */
+html {
+  /* iOS Safari enlarges text by itself on a phone turned sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--page);
+}
+a {
+  color: var(--ink);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--ink-hover);
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+/* A second tap on a control is a second tap, not a zoom. */
+a,
+button,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+/* iOS Safari zooms the page in when a text box under 16px is tapped, and stays zoomed. Where a finger does the
+   tapping every text box is 16px, whatever its own component says and at any width: a phone on its side is wider
+   than 640px. The sign-in code is larger already. */
+@media (hover: none) and (pointer: coarse) {
+  input:not(.code),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+/* Every button and picker is 44px tall there, whatever height its component gives it. Its width, a link, a text
+   box, and a control that keeps its size and is given more to tap around it are each component's own.
+   test/e2e/phone.spec.ts measures every screen (`small` in support/phone.ts). */
+@media (hover: none) and (pointer: coarse) {
+  button {
+    min-height: var(--tap);
+  }
+  /* Safari gives a picker a least height of its own and drops the one written here, so a picker's height is
+     set, over its component's. */
+  select {
+    height: var(--tap) !important;
+  }
+}
+/* The page's background: --bg-image is the app's own picture (cue-studio: url('/bg.jpg')); none shows --page. */
+:root {
+  --bg-image: none;
+}
+.bgp {
+  background:
+    linear-gradient(var(--bg-veil), var(--bg-veil)),
+    linear-gradient(var(--bg-burn), var(--bg-burn)),
+    var(--page) var(--bg-image) center/cover no-repeat;
+  background-blend-mode: normal, color-burn, normal;
+}
+.glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  border: 1px solid var(--surface-border);
+  box-shadow:
+    0 1px 2px rgba(20, 20, 30, 0.04),
+    0 24px 60px -20px rgba(var(--shadow-rgb), 0.22);
+}
+.pill {
+  background: var(--surface-pill);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--surface-border);
+}
+.ping {
+  position: relative;
+}
+.ping::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--red-rgb), 0.6);
+  /* A cue pulses for as long as it's on screen (Ben, 5 Oct), starting a moment after the page opens. */
+  animation: ping 2.6s ease-out 0.9s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ping::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+@keyframes ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.cta {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--white);
+}
+.cta:disabled {
+  background: rgba(var(--ink-rgb), 0.08);
+  color: var(--ink-10);
+  cursor: not-allowed;
+}
+/* A cue button (Ben, 4 Nov, #796, #801): red, with a white dot that pulses, where the next step is yours.
+   `lib/CueButton.svelte` is the one to use. */
+.cta {
+  transition:
+    background 0.5s var(--ease),
+    transform 0.25s var(--ease);
+}
+.cta.cue:not(:disabled) {
+  background: var(--red);
+  color: var(--white);
+}
+.cta.cue:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.cta.cue .cuedot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--white);
+}
+.cta.cue .cuedot.ping::after {
+  border-color: rgba(255, 255, 255, 0.7);
+}

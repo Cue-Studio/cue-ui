@@ -1,0 +1,251 @@
+/* Design tokens (issue #62). The single source for the palette, radii, font
+   stacks and surfaces; components are moving from inline styles to scoped
+   <style> blocks that use these. Values are the ones the mockups shipped
+   with, so adopting a token changes no pixels. The `-rgb` triplets exist for
+   the many `rgba(23,24,26,.06)`-style tints: write `rgba(var(--ink-rgb), 0.06)`. */
+:root {
+  /* A fine grain laid over a sheet under its brand wash, so the wash's soft gradient doesn't show as bands, in the
+     dark theme most (Ben, 11 Oct). Grey noise at 7%, drawn once and tiled. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Ink: the grey ramp, dark to light. --ink is text and the solid black
+     buttons; the rest are the secondary text greys as the mockups used them. */
+  --ink: #17181a;
+  --ink-rgb: 23, 24, 26;
+  --ink-2: #2b2c29; /* comment text, platform badges */
+  --ink-3: #3a3b37; /* secondary text, stage labels */
+  --ink-4: #55564f; /* tertiary text, dates */
+  --ink-5: #5e5f5b; /* landing page meta text */
+  --ink-6: #6b6c66; /* inactive tabs, help text */
+  --ink-7: #7a7b75; /* caps labels */
+  --ink-8: #8a8b85; /* format icons, group headings */
+  --ink-9: #9a9b95; /* muted counts, empty states */
+  --ink-10: #a3a49e; /* placeholders, arrows */
+  --ink-11: #b5b6b0; /* group item counts */
+  --ink-12: #c4c5bf; /* breadcrumb separators */
+  --white: #ffffff; /* a solid surface, and the text on an --ink button: the two swap in the dark */
+  --white-rgb: 255, 255, 255;
+  /* On a colour that is the same in both themes (a person's, a photo, the dimmed page): its text, and the ink on that. */
+  --on-colour: #ffffff;
+  --on-colour-rgb: 255, 255, 255;
+  --on-colour-ink: #17181a;
+  --ink-hover: #000000; /* a link under the pointer */
+  --page: #efefec; /* page background, under bg.jpg */
+  /* Each theme's page and ink, the same in both: where one theme is shown inside the other (the Brands page's
+     preview, #896). */
+  --page-light: #efefec;
+  --ink-light: #17181a;
+  --page-dark: #0f1012;
+  --ink-dark: #ededea;
+
+  /* Accents. `-deep` is the readable text colour on the matching `-tint`. */
+  --red: #e5484d; /* needs you */
+  --red-rgb: 229, 72, 77;
+  --red-deep: #b42318;
+  --on-red-deep: #ffffff; /* text on a --red-deep button */
+  --red-tint: #fde2df;
+  --red-date: #b4321f; /* an urgent date on a row or sheet */
+  --amber-date: #9a4412; /* the same on the landing page */
+  --amber-date-inv: #f0a56a; /* the same on the landing page's dark card (#421) */
+  --blue: #2f6bd8; /* new since your last visit */
+  --blue-rgb: 47, 107, 216;
+  --amber: #f59e0b; /* business objective */
+  --amber-deep: #8a4b00;
+  --amber-tint: #ffefd2;
+  --orange: #e8590c; /* approved, waiting for a post date */
+  --orange-deep: #b23a06; /* no one assigned */
+  --orange-tint: #fde3d3;
+  --green: #15803d; /* approved, done */
+  --green-deep: #146c38;
+  --green-bright: #3dd68c;
+
+  /* Each brand's shades (--brand-<code>, -tint, -ink, -glow, -glow-2, -wash, -wash-2, and --light-<code>, -2, -3),
+     light and dark, are written by the app's layout from the brand's one colour (#896, src/lib/brand-colour.ts).
+     A glow's light (Ben, 11 Oct), three shades from its head to its tail: the brand's own when an idea lands or the
+     AI summary glows, red when someone is cued. */
+  --light-cue: 229, 72, 77;
+  --light-cue-2: 244, 114, 94;
+  --light-cue-3: 253, 186, 170;
+
+  /* Radii. */
+  --radius-xs: 4px; /* brand chips */
+  --radius-sm: 12px; /* rows, fields */
+  --radius-md: 16px; /* cards */
+  --radius-lg: 20px; /* stage tabs */
+  --radius-xl: 28px; /* the glass window */
+  --radius-sheet: 30px; /* item sheets */
+  --radius-pill: 999px;
+
+  /* The studio's glass window, and from its edge to its list's rows (its edge, padding and the list's margin): an idea
+     opens out of its row at the row's width, only up and down (Ben, 12 Oct). */
+  --win-width: 860px;
+  --win-inset: 15px;
+
+  /* Motion (#286): what arrives eases in and out, slow at both ends, so the eye can follow it. A screen pans over
+     --t-pan; anything new on a screen (lists dropping down, panels, notices) comes in over --t-reveal, a list's rows
+     one after another --t-step apart. Hover and press feedback stays quick, over --t-quick. Script reads the same
+     values from src/lib/ui/motion.ts (#780), whose test holds the two together. */
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-pan: 0.8s;
+  --t-reveal: 0.55s;
+  --t-step: 40ms;
+  --t-quick: 0.2s;
+
+  /* Type. */
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; /* code in a walkthrough */
+
+  /* Surfaces: the translucent whites over the background, hairlines and
+     the shadow colour every drop shadow is built from. */
+  --surface-glass: rgba(255, 255, 255, 0.6);
+  --surface-pill: rgba(255, 255, 255, 0.55);
+  --surface-sheet: rgba(255, 255, 255, 0.86);
+  --surface-border: rgba(255, 255, 255, 0.85);
+  --sheet-border: rgba(255, 255, 255, 0.9);
+  --surface-fill: rgba(var(--ink-rgb), 0.06); /* subtle fills: chips, tabs, ghost buttons */
+  --surface-field: rgba(var(--ink-rgb), 0.04); /* text fields, hover rows */
+  --hairline: rgba(var(--ink-rgb), 0.08);
+  --quiet: 0.5; /* the stages beside an open one (#313) */
+  --scrim: rgba(30, 32, 40, 0.12); /* dims the page under an item sheet */
+  --shadow-rgb: 20, 24, 40;
+  --bg-veil: transparent; /* laid over bg.jpg */
+  --bg-burn: transparent; /* burnt into bg.jpg under the veil, deepening its colour and grain */
+  --lightbox: rgba(23, 24, 26, 0.72); /* dims the page under a picture opened large */
+  --lightbox-heavy: rgba(23, 24, 26, 0.88); /* the same on a phone, where the picture's name and Close sit on it */
+  color-scheme: light;
+}
+
+/* The dark theme (issue #275): the same tokens with other values, chosen by
+   `data-theme` on the root (src/lib/theme.ts). The ink ramp runs light to
+   dark, and --white is the dark surface, so "ink on white" and "white on an
+   ink button" both still read. The accents are brighter, since the text on
+   them is now dark; `-deep` on `-tint` is a light colour on a dark one. */
+:root[data-theme='dark'] {
+  --quiet: 0.3; /* light ink on a dark surface needs more to read as stepped back */
+  --ink: #ededea;
+  --ink-rgb: 237, 237, 234;
+  --ink-2: #dcdcd8;
+  --ink-3: #cfcfca;
+  --ink-4: #b9b9b3;
+  --ink-5: #b0b0aa;
+  --ink-6: #a3a39d;
+  --ink-7: #96968f;
+  --ink-8: #888882;
+  --ink-9: #7b7b75;
+  --ink-10: #72726c;
+  --ink-11: #63635e;
+  --ink-12: #55554f;
+  --white: #1b1c1f;
+  --white-rgb: 27, 28, 31;
+  --ink-hover: #ffffff;
+  --page: #0f1012;
+
+  --red: #ff6166;
+  --red-rgb: 255, 97, 102;
+  --red-deep: #ffa39b;
+  --on-red-deep: #17181a;
+  --red-tint: #47201e;
+  --red-date: #ff8f80;
+  --amber-date: #f0a56a;
+  --amber-date-inv: #9a4412;
+  --blue: #6ea4ff;
+  --blue-rgb: 110, 164, 255;
+  --amber: #f7b13c;
+  --amber-deep: #f5c26b;
+  --amber-tint: #3d2c0e;
+  --orange: #ff8a47;
+  --orange-deep: #ffab7a;
+  --orange-tint: #43240f;
+  --green: #3ecf7f;
+  --green-deep: #6fe0a0;
+  --green-bright: #3dd68c;
+
+  --surface-glass: rgba(26, 27, 31, 0.62);
+  --surface-pill: rgba(34, 35, 40, 0.6);
+  --surface-sheet: rgba(22, 23, 26, 0.9);
+  --surface-border: rgba(255, 255, 255, 0.09);
+  --sheet-border: rgba(255, 255, 255, 0.1);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --shadow-rgb: 0, 0, 0;
+  --bg-veil: rgba(10, 11, 14, 0.66);
+  --bg-burn: #85868b;
+  --lightbox: rgba(0, 0, 0, 0.8);
+  --lightbox-heavy: rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
+}
+
+/* cue-ui: with no data-theme set, the system's choice picks the theme. A page that sets data-theme='light' stays light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --quiet: 0.3; /* light ink on a dark surface needs more to read as stepped back */
+    --ink: #ededea;
+    --ink-rgb: 237, 237, 234;
+    --ink-2: #dcdcd8;
+    --ink-3: #cfcfca;
+    --ink-4: #b9b9b3;
+    --ink-5: #b0b0aa;
+    --ink-6: #a3a39d;
+    --ink-7: #96968f;
+    --ink-8: #888882;
+    --ink-9: #7b7b75;
+    --ink-10: #72726c;
+    --ink-11: #63635e;
+    --ink-12: #55554f;
+    --white: #1b1c1f;
+    --white-rgb: 27, 28, 31;
+    --ink-hover: #ffffff;
+    --page: #0f1012;
+  
+    --red: #ff6166;
+    --red-rgb: 255, 97, 102;
+    --red-deep: #ffa39b;
+    --on-red-deep: #17181a;
+    --red-tint: #47201e;
+    --red-date: #ff8f80;
+    --amber-date: #f0a56a;
+    --amber-date-inv: #9a4412;
+    --blue: #6ea4ff;
+    --blue-rgb: 110, 164, 255;
+    --amber: #f7b13c;
+    --amber-deep: #f5c26b;
+    --amber-tint: #3d2c0e;
+    --orange: #ff8a47;
+    --orange-deep: #ffab7a;
+    --orange-tint: #43240f;
+    --green: #3ecf7f;
+    --green-deep: #6fe0a0;
+    --green-bright: #3dd68c;
+  
+    --surface-glass: rgba(26, 27, 31, 0.62);
+    --surface-pill: rgba(34, 35, 40, 0.6);
+    --surface-sheet: rgba(22, 23, 26, 0.9);
+    --surface-border: rgba(255, 255, 255, 0.09);
+    --sheet-border: rgba(255, 255, 255, 0.1);
+    --scrim: rgba(0, 0, 0, 0.45);
+    --shadow-rgb: 0, 0, 0;
+    --bg-veil: rgba(10, 11, 14, 0.66);
+    --bg-burn: #85868b;
+    --lightbox: rgba(0, 0, 0, 0.8);
+    --lightbox-heavy: rgba(0, 0, 0, 0.9);
+    color-scheme: dark;
+  }
+}
+
+
+/* Phones (issue #267). Two widths matter, and each component writes them out, since a media query can't read a
+   token: under 900px a sheet stops being a window with a scrolling middle and becomes a page that scrolls, in one
+   column; under 640px everything is laid out for a phone held upright. */
+/* Where a finger does the tapping (#298), whatever the width: the least a thing to tap measures each way, and the
+   least size of anything to read. Both are nothing where there is a pointer, so a desktop keeps its sizes. A text
+   size under 12px is written `max(11px, var(--text-min))`; what is tapped is sized with `var(--tap)` in a rule
+   for touch, here for every button and picker and in a component for what is its own. */
+:root {
+  --tap: 0px;
+  --text-min: 0px;
+}
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --tap: 44px;
+    --text-min: 12px;
+  }
+}
