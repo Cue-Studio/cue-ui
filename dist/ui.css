@@ -1,0 +1,188 @@
+/* The visual engine's shared classes (#780): what a screen on the engine draws its cards, rows, forms and buttons
+   with, instead of a copy in its own <style>. Loaded by the root layout after app.css. Every class starts `ui-`:
+   `.card`, `.chip`, `.field` and the rest are already scoped classes in other components, and a global one of the
+   same name would add its rules to theirs. Structure with behaviour (the page, a row's line) is a component in this
+   folder; these are the leaves. */
+
+/* A card on the page: a list of rows (`ui-card`), or a form standing on its own (`ui-card ui-panel`). */
+.ui-card {
+  margin: 0;
+  padding: 4px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sheet);
+  border: 1px solid var(--surface-border);
+  box-shadow:
+    0 1px 2px rgba(20, 20, 30, 0.04),
+    0 12px 32px -18px rgba(var(--shadow-rgb), 0.18);
+  list-style: none;
+}
+.ui-card.ui-panel {
+  padding: 18px 20px;
+}
+
+/* A company's or a kind's heading and its card. */
+.ui-group {
+  display: grid;
+  gap: 12px;
+}
+
+/* A row of a card's list, ruled off from the one above. `--row-indent` lines what opens under it up with its name,
+   past its mark (`RowLine`). */
+.ui-row {
+  --row-indent: calc(var(--mark, 12px) + 12px);
+  padding: 12px 0;
+  border-top: 1px solid var(--surface-border);
+}
+.ui-row:first-child {
+  border-top: 0;
+}
+.ui-row:has(> .ui-line .ui-mark.swatch) {
+  --mark: 14px;
+}
+
+/* A form: its fields one under another. Under a row, it's indented to the row's name (`ui-fold`). */
+.ui-form {
+  display: grid;
+  gap: 6px;
+}
+.ui-fold {
+  margin: 12px 0 4px var(--row-indent);
+}
+@media (max-width: 600px) {
+  .ui-fold {
+    margin-left: 0;
+  }
+}
+
+/* The page's own buttons above its list. */
+.ui-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* A form's buttons, at its foot on the right. A `ui-link` among them (Remove…) keeps to the left. */
+.ui-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Fields. */
+.ui-label {
+  margin-top: 8px;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-6);
+}
+.ui-soft {
+  color: var(--ink-7);
+}
+.ui-field {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(var(--ink-rgb), 0.14);
+  background: var(--surface-field);
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  resize: none;
+  outline: none;
+  transition:
+    background var(--t-quick) ease,
+    border-color var(--t-quick) ease;
+}
+/* Where you're typing shows (WCAG 2.4.7): the site's own focus look, as app.css's `.field:focus`. */
+.ui-field:focus {
+  background: var(--white);
+  border-color: rgba(var(--ink-rgb), 0.18);
+}
+.ui-field::placeholder {
+  color: var(--ink-10);
+}
+
+/* Buttons: black (`ui-btn`), outlined (`ui-btn ghost`), red for what can't be taken back (`ui-btn danger`), and a red
+   underlined word for the way to it (`ui-link`). */
+.ui-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  cursor: pointer;
+}
+.ui-btn.danger {
+  background: var(--red-deep);
+  color: var(--on-red-deep);
+}
+.ui-btn.ghost {
+  flex: none;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(var(--ink-rgb), 0.18);
+  background: transparent;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.ui-link {
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--red-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* A small grey label in a row: a role, a code. */
+.ui-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--ink-rgb), 0.07);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* What a form says: a question (`ui-ask`), a line of help (`ui-note`), what went wrong (`ui-problem`), and what was
+   done (`ui-done`). */
+.ui-ask {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ui-note {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-4);
+}
+.ui-problem {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--red-deep);
+}
+.ui-done {
+  margin: 0;
+  font-size: 14px;
+  color: var(--green-deep);
+}
+.ui-empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-4);
+}
