@@ -18,6 +18,7 @@
     collapsible = false,
     open = $bindable(true),
     quiet = false,
+    plain = false,
     ontoggle,
     count,
     empty = 'Nothing here',
@@ -41,6 +42,10 @@
     open?: boolean;
     /** Stepped back, full strength again under the pointer. */
     quiet?: boolean;
+    /** A heading over its rows rather than a card: no fill, the figure smaller and not rolling, a title alone set in
+     *  small capitals.
+     *  For a long list of sections in one panel, as a day-by-day timeline. */
+    plain?: boolean;
     ontoggle?: (open: boolean) => void;
     /** How many rows are in it: at 0 the list says `empty` instead. */
     count?: number;
@@ -64,7 +69,8 @@
 
 {#snippet head()}
   {#if figure !== undefined}
-    <span class="figure">{#if typeof figure === 'number'}<RollNumber value={figure} />{:else}{figure}{/if}</span>
+    <!-- Plain, a number is set as it is: a rolling one's windows put it off the title's baseline. -->
+    <span class="figure">{#if typeof figure === 'number' && !plain}<RollNumber value={figure} />{:else}{figure}{/if}</span>
   {/if}
   {#if title}<span class="name">{title}</span>{/if}
   {#if sub}<span class="sub">{sub}</span>{/if}
@@ -73,9 +79,9 @@
   <span class="spacer"></span>
 {/snippet}
 
-<div class="group" {id}>
+<div class="group" class:plain {id}>
   {#if title || figure !== undefined}
-    <div class="card" class:expanded class:quiet class:late={tone === 'late'} class:now={tone === 'now'}>
+    <div class="card" class:plain class:bare={plain && figure === undefined} class:expanded class:quiet class:late={tone === 'late'} class:now={tone === 'now'}>
       {#if collapsible}
         <button class="head" type="button" onclick={toggle} aria-expanded={expanded}>
           {@render head()}
@@ -192,6 +198,44 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  /* Plain: a heading in the panel it sits in, as a timeline's days. */
+  .card.plain,
+  .card.plain.expanded {
+    padding: 12px 4px 4px;
+    background: none;
+    box-shadow: none;
+  }
+  .plain .head {
+    gap: 8px;
+    align-items: baseline;
+  }
+  .plain .figure {
+    font-size: 22px;
+  }
+  .plain .name {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-6);
+  }
+  .plain.bare .name {
+    font-size: max(10.5px, var(--text-min, 0px));
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-7);
+  }
+  .plain.late .name {
+    color: var(--red-date, var(--red));
+  }
+  .plain .sub {
+    font-size: 12px;
+    color: var(--ink-6);
+  }
+  /* Its rows close up under it, as lines of one list. */
+  .group.plain,
+  .group.plain .list {
+    gap: 1px;
   }
   .spacer {
     flex-grow: 1;
