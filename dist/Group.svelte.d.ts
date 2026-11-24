@@ -15,6 +15,10 @@ type $$ComponentProps = {
     open?: boolean;
     /** Stepped back, full strength again under the pointer. */
     quiet?: boolean;
+    /** A heading over its rows rather than a card: no fill, the figure smaller and not rolling, a title alone set in
+     *  small capitals.
+     *  For a long list of sections in one panel, as a day-by-day timeline. */
+    plain?: boolean;
     ontoggle?: (open: boolean) => void;
     /** How many rows are in it: at 0 the list says `empty` instead. */
     count?: number;
