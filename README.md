@@ -1,6 +1,6 @@
 # cue-ui
 
-Cue Studio's visual language as a Svelte 5 library: design tokens, base styles and shared components. The first app on it is The Catch-up; cue-studio may adopt it later.
+Cue Studio's visual language as a Svelte 5 library: design tokens, base styles and shared components, for any app.
 
 ## Use
 

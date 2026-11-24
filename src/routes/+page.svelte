@@ -36,9 +36,9 @@
 		<section>
 			<h2>Rows</h2>
 			<ul class="ui-card">
-				<li class="ui-row"><RowLine colour="var(--red)" name="Reply to Duck for Cover" tags={['Ready']} meta="Draft written · due Thu" /></li>
-				<li class="ui-row"><RowLine colour="var(--amber)" name="Pick a date for the rehearsal" tags={['Answer']} meta="Before Sat's gig" /></li>
-				<li class="ui-row"><RowLine colour="var(--ink-9)" mark="swatch" name="Bloods at Waterhall" meta="Reminder" faded /></li>
+				<li class="ui-row"><RowLine colour="var(--red)" name="First row" tags={['Tag']} meta="A line of detail" /></li>
+				<li class="ui-row"><RowLine colour="var(--amber)" name="Second row" tags={['Two', 'tags']} meta="Another line of detail" /></li>
+				<li class="ui-row"><RowLine colour="var(--ink-9)" mark="swatch" name="A faded row with a swatch" meta="Stepped back" faded /></li>
 			</ul>
 		</section>
 
