@@ -1,0 +1,87 @@
+# Check, test and package every PR and push to main. On main, the built package then goes to the `release` branch
+# (issue 1): a git dependency gets no `prepare` run and no devDependencies, so apps pin a commit there, not on main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      # svelte-check, vitest and svelte-package start with `#!/usr/bin/env node`.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run package
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: dist
+          path: dist
+
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      # What an app installs: dist without tests, the README, and package.json with nothing left to build.
+      - name: Assemble the package
+        run: |
+          out="$RUNNER_TEMP/package"
+          mkdir -p "$out"
+          cp -R dist README.md "$out/"
+          find "$out/dist" -name '*.test.*' -delete
+          bun -e 'const p = await Bun.file("package.json").json(); delete p.scripts; delete p.devDependencies; await Bun.write(process.argv[1] + "/package.json", JSON.stringify(p, null, "\t") + "\n")' "$out"
+      - name: Commit to the release branch
+        run: |
+          # A re-run of an older run must not put an older build on top.
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "main has moved on from $GITHUB_SHA; its own run releases it" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/release >/dev/null; then
+            git worktree add rel origin/release
+            git -C rel switch -c release
+          else
+            git worktree add --orphan -b release rel
+          fi
+          rsync -a --delete --exclude .git "$RUNNER_TEMP/package/" rel/
+          git -C rel add -A
+          if git -C rel diff --cached --quiet; then echo "Package unchanged since the last release"
+          else
+            git -C rel commit -q -m "Release ${GITHUB_SHA::7}" -m "Built from $GITHUB_SHA."
+            git -C rel push origin release
+          fi
+          echo "Pin: git+ssh://git@github.com/${GITHUB_REPOSITORY}.git#$(git -C rel rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
